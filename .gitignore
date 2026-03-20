@@ -76,6 +76,7 @@ instance/
 
 # Sphinx documentation
 docs/_build/
+docs/Turtle2Controller 使用说明.md
 
 # PyBuilder
 .pybuilder/
