@@ -49,6 +49,10 @@ def split_action(action: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
     return action[:7], action[7:]
 
 
+def build_state(left_arm: list[float], right_arm: list[float]) -> np.ndarray:
+    return np.asarray([*left_arm, *right_arm], dtype=np.float32)
+
+
 @dataclass
 class XRobot:
     prompt: str
@@ -60,7 +64,7 @@ class XRobot:
 
     def get_observation(self) -> dict:
         left_arm, right_arm = self._robot.arms_data()
-        state = np.asarray([*left_arm, *right_arm], dtype=np.float32)
+        state = build_state(left_arm, right_arm)
 
         left_wrist_image = decode_jpeg_image(self._robot.cam1_compress())
         head_image = decode_jpeg_image(self._robot.cam2_compress())
@@ -74,7 +78,10 @@ class XRobot:
             prompt=self.prompt,
         )
 
+    def get_state(self) -> np.ndarray:
+        left_arm, right_arm = self._robot.arms_data()
+        return build_state(left_arm, right_arm)
+
     def execute_action(self, action: np.ndarray) -> None:
         left_action, right_action = split_action(action)
         self._robot.arms_control(left_action.tolist(), right_action.tolist())
-
